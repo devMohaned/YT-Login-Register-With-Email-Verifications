@@ -1,0 +1,39 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: real-login-system
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/real_login_system
+    username: postgres
+    password: postgres
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    issuer: real-login-system
+    # Dev-only Base64 secret. Replace in real environments using env vars or a secret manager.
+    secret: ${APP_JWT_SECRET:IyQhQCMkIUBfWW9Zb1lvX1N1YnNjcmliZV9IZWxsb0Zyb21PdGhlclNpZGVfNF9NZV8jQCEjJCFAJA==}
+    expiration-minutes: 15
+
+logging:
+  level:
+    root: INFO
+    com.example.reallogin: DEBUG
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%logger{36}] Correlation ID [%X{correlationId}] User Flow ID [%X{userFlowId}] User ID [%X{userId}] - %msg%n"

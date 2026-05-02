@@ -1,15 +1,12 @@
 package com.example.reallogin.user.service.mapper;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
 
 import com.example.reallogin.user.model.AppUser;
 import com.example.reallogin.user.service.dto.UserProfileResponseDTO;
 
-@Component
-public class UserMapper {
+@Mapper(componentModel = "spring")
+public interface UserMapper {
 
-	public UserProfileResponseDTO toUserProfileResponseDTO(AppUser user) {
-		return UserProfileResponseDTO.builder().id(user.getId()).fullName(user.getFullName()).email(user.getEmail())
-				.role(user.getRole()).build();
-	}
+	UserProfileResponseDTO toUserProfileResponseDTO(AppUser user);
 }

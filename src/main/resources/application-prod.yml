@@ -47,6 +47,7 @@ app:
   jwt:
     issuer: ${APP_JWT_ISSUER:real-login-system}
     secret: ${APP_JWT_SECRET}
+    algorithm: ${APP_JWT_ALGORITHM:HmacSHA256}
     expiration-minutes: ${APP_JWT_EXPIRATION_MINUTES:15}
 
 logging:

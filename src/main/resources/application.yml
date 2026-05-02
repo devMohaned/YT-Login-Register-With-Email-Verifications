@@ -28,6 +28,7 @@ app:
     issuer: real-login-system
     # Dev-only Base64 secret. Replace in real environments using env vars or a secret manager.
     secret: ${APP_JWT_SECRET:IyQhQCMkIUBfWW9Zb1lvX1N1YnNjcmliZV9IZWxsb0Zyb21PdGhlclNpZGVfNF9NZV8jQCEjJCFAJA==}
+    algorithm: ${APP_JWT_ALGORITHM:HmacSHA256}
     expiration-minutes: 15
 
 logging:

@@ -1,22 +1,19 @@
 package com.example.reallogin.auth.service.mapper;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import com.example.reallogin.auth.service.dto.AuthResponseDTO;
 import com.example.reallogin.auth.service.dto.RegisterRequestDTO;
 import com.example.reallogin.user.model.AppUser;
-import com.example.reallogin.user.model.Role;
 
-@Component
-public class AuthMapper {
+@Mapper(componentModel = "spring")
+public interface AuthMapper {
 
-	public AppUser toAppUser(RegisterRequestDTO request, String encodedPassword) {
-		return AppUser.builder().fullName(request.getFullName()).email(request.getEmail()).password(encodedPassword)
-				.role(Role.ROLE_USER).build();
-	}
+	@Mapping(target = "password", source = "encodedPassword")
+	@Mapping(target = "role", constant = "ROLE_USER")
+	AppUser toAppUser(RegisterRequestDTO request, String encodedPassword);
 
-	public AuthResponseDTO toAuthResponseDTO(String accessToken, long expiresInMinutes) {
-		return AuthResponseDTO.builder().accessToken(accessToken).tokenType("Bearer").expiresInMinutes(expiresInMinutes)
-				.build();
-	}
+	@Mapping(target = "tokenType", constant = "Bearer")
+	AuthResponseDTO toAuthResponseDTO(String accessToken, long expiresInMinutes);
 }

@@ -11,19 +11,20 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
 import com.example.reallogin.common.service.dto.ApiErrorResponseDTO;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.example.reallogin.common.util.ErrorUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper objectMapper;
 
 	@Override
 	public void handle(HttpServletRequest request, HttpServletResponse response,
@@ -31,12 +32,12 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		String principal = authentication != null ? authentication.getName() : "anonymous";
 
-		log.warn("Forbidden request, Path [{}], Method [{}], Principal [{}]", request.getRequestURI(),
-				request.getMethod(), principal);
+		log.warn("Forbidden request, Path [{}], Method [{}], Principal [{}], Reason [{}]", request.getRequestURI(),
+				request.getMethod(), principal, accessDeniedException.getMessage(), accessDeniedException);
 
 		ApiErrorResponseDTO errorResponse = ApiErrorResponseDTO.of(HttpStatus.FORBIDDEN.value(),
-				HttpStatus.FORBIDDEN.getReasonPhrase(), "FORBIDDEN",
-				"You do not have permission to access this resource", request.getRequestURI());
+				HttpStatus.FORBIDDEN.getReasonPhrase(), ErrorUtil.Code.FORBIDDEN,
+				ErrorUtil.Message.FORBIDDEN_RESOURCE_ACCESS, request.getRequestURI());
 
 		response.setStatus(HttpStatus.FORBIDDEN.value());
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);

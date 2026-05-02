@@ -26,6 +26,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
+import com.example.reallogin.security.util.JwtAlgorithmUtil;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.proc.SecurityContext;
 
@@ -46,13 +47,16 @@ public class SecurityConfig {
 	@Value("${app.jwt.issuer}")
 	private String issuer;
 
+	@Value("${app.jwt.algorithm:HmacSHA256}")
+	private String jwtAlgorithm;
+
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http.csrf(AbstractHttpConfigurer::disable).formLogin(AbstractHttpConfigurer::disable)
 				.httpBasic(AbstractHttpConfigurer::disable)
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/**").permitAll()
-						.requestMatchers("/api/admin/**").hasRole("ADMIN").anyRequest().authenticated())
+				.authorizeHttpRequests(auth -> auth.requestMatchers("/auth/**").permitAll()
+						.requestMatchers("/admin/**").hasRole("ADMIN").anyRequest().authenticated())
 				.exceptionHandling(exception -> exception.authenticationEntryPoint(authenticationEntryPoint)
 						.accessDeniedHandler(accessDeniedHandler))
 				.oauth2ResourceServer(
@@ -73,7 +77,7 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+	public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) {
 		return configuration.getAuthenticationManager();
 	}
 
@@ -85,7 +89,8 @@ public class SecurityConfig {
 
 	@Bean
 	public JwtDecoder jwtDecoder() {
-		NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(secretKey()).macAlgorithm(MacAlgorithm.HS256).build();
+		MacAlgorithm macAlgorithm = JwtAlgorithmUtil.resolveMacAlgorithm(jwtAlgorithm);
+		NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(secretKey()).macAlgorithm(macAlgorithm).build();
 
 		OAuth2TokenValidator<Jwt> validator = JwtValidators.createDefaultWithIssuer(issuer);
 		decoder.setJwtValidator(validator);
@@ -106,7 +111,7 @@ public class SecurityConfig {
 	}
 
 	private SecretKey secretKey() {
-		return new SecretKeySpec(jwtSecretBytes(), "HmacSHA256");
+		return new SecretKeySpec(jwtSecretBytes(), JwtAlgorithmUtil.resolveJcaAlgorithmName(jwtAlgorithm));
 	}
 
 	private byte[] jwtSecretBytes() {

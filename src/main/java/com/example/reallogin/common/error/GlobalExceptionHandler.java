@@ -15,8 +15,10 @@ import com.example.reallogin.auth.exception.InvalidCredentialsException;
 import com.example.reallogin.common.exception.ApiException;
 import com.example.reallogin.common.service.dto.ApiErrorResponseDTO;
 import com.example.reallogin.common.service.dto.FieldValidationErrorDTO;
+import com.example.reallogin.common.util.ErrorUtil;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -25,8 +27,8 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(ApiException.class)
 	public ResponseEntity<ApiErrorResponseDTO> handleApiException(ApiException ex, HttpServletRequest request) {
-		log.warn("API exception occurred, Code [{}], Status [{}], Path [{}], Message [{}]", ex.getCode(),
-				ex.getStatus().value(), request.getRequestURI(), ex.getMessage());
+		log.warn("API exception occurred, Code [{}], Status [{}], Path [{}], Reason [{}]", ex.getCode(),
+				ex.getStatus().value(), request.getRequestURI(), ex.getMessage(), ex);
 
 		ApiErrorResponseDTO response = ApiErrorResponseDTO.of(ex.getStatus().value(), ex.getStatus().getReasonPhrase(),
 				ex.getCode(), ex.getMessage(), request.getRequestURI());
@@ -39,8 +41,8 @@ public class GlobalExceptionHandler {
 			HttpServletRequest request) {
 		InvalidCredentialsException invalidCredentialsException = new InvalidCredentialsException();
 
-		log.warn("Bad credentials, Path [{}], Code [{}]", request.getRequestURI(),
-				invalidCredentialsException.getCode());
+		log.warn("Bad credentials, Path [{}], Code [{}], Reason [{}]", request.getRequestURI(),
+				invalidCredentialsException.getCode(), ex.getMessage(), ex);
 
 		ApiErrorResponseDTO response = ApiErrorResponseDTO.of(HttpStatus.UNAUTHORIZED.value(),
 				HttpStatus.UNAUTHORIZED.getReasonPhrase(), invalidCredentialsException.getCode(),
@@ -57,10 +59,31 @@ public class GlobalExceptionHandler {
 						.message(error.getDefaultMessage()).build())
 				.toList();
 
-		log.warn("Validation failed, Path [{}], Field Error Count [{}]", request.getRequestURI(), fieldErrors.size());
+		log.warn("Validation failed, Path [{}], Field Error Count [{}], Reason [{}]", request.getRequestURI(),
+				fieldErrors.size(), ex.getMessage(), ex);
 
 		ApiErrorResponseDTO response = ApiErrorResponseDTO.of(HttpStatus.BAD_REQUEST.value(),
-				HttpStatus.BAD_REQUEST.getReasonPhrase(), "VALIDATION_FAILED", "Request validation failed",
+				HttpStatus.BAD_REQUEST.getReasonPhrase(), ErrorUtil.Code.VALIDATION_FAILED,
+				ErrorUtil.Message.REQUEST_VALIDATION_FAILED,
+				request.getRequestURI(), fieldErrors);
+
+		return ResponseEntity.badRequest().body(response);
+	}
+
+	@ExceptionHandler(ConstraintViolationException.class)
+	public ResponseEntity<ApiErrorResponseDTO> handleConstraintViolationException(ConstraintViolationException ex,
+			HttpServletRequest request) {
+		List<FieldValidationErrorDTO> fieldErrors = ex.getConstraintViolations().stream()
+				.map(violation -> FieldValidationErrorDTO.builder().field(violation.getPropertyPath().toString())
+						.message(violation.getMessage()).build())
+				.toList();
+
+		log.warn("Constraint validation failed, Path [{}], Field Error Count [{}], Reason [{}]",
+				request.getRequestURI(), fieldErrors.size(), ex.getMessage(), ex);
+
+		ApiErrorResponseDTO response = ApiErrorResponseDTO.of(HttpStatus.BAD_REQUEST.value(),
+				HttpStatus.BAD_REQUEST.getReasonPhrase(), ErrorUtil.Code.VALIDATION_FAILED,
+				ErrorUtil.Message.REQUEST_VALIDATION_FAILED,
 				request.getRequestURI(), fieldErrors);
 
 		return ResponseEntity.badRequest().body(response);
@@ -69,12 +92,12 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<ApiErrorResponseDTO> handleDataIntegrityViolation(DataIntegrityViolationException ex,
 			HttpServletRequest request) {
-		log.warn("Data integrity violation, Path [{}], Exception Type [{}]", request.getRequestURI(),
-				ex.getClass().getSimpleName());
+		log.warn("Data integrity violation, Path [{}], Exception Type [{}], Reason [{}]", request.getRequestURI(),
+				ex.getClass().getSimpleName(), ex.getMessage(), ex);
 
 		ApiErrorResponseDTO response = ApiErrorResponseDTO.of(HttpStatus.CONFLICT.value(),
-				HttpStatus.CONFLICT.getReasonPhrase(), "DATA_INTEGRITY_VIOLATION",
-				"Request conflicts with existing data", request.getRequestURI());
+				HttpStatus.CONFLICT.getReasonPhrase(), ErrorUtil.Code.DATA_INTEGRITY_VIOLATION,
+				ErrorUtil.Message.REQUEST_CONFLICTS_WITH_EXISTING_DATA, request.getRequestURI());
 
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
 	}
@@ -82,10 +105,11 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(NoResourceFoundException.class)
 	public ResponseEntity<ApiErrorResponseDTO> handleNoResourceFound(NoResourceFoundException ex,
 			HttpServletRequest request) {
-		log.warn("Resource not found, Path [{}]", request.getRequestURI());
+		log.warn("Resource not found, Path [{}], Reason [{}]", request.getRequestURI(), ex.getMessage(), ex);
 
 		ApiErrorResponseDTO response = ApiErrorResponseDTO.of(HttpStatus.NOT_FOUND.value(),
-				HttpStatus.NOT_FOUND.getReasonPhrase(), "RESOURCE_NOT_FOUND", "Resource not found",
+				HttpStatus.NOT_FOUND.getReasonPhrase(), ErrorUtil.Code.RESOURCE_NOT_FOUND,
+				ErrorUtil.Message.RESOURCE_NOT_FOUND,
 				request.getRequestURI());
 
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
@@ -93,11 +117,12 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiErrorResponseDTO> handleGenericException(Exception ex, HttpServletRequest request) {
-		log.error("Unexpected server error, Path [{}], Exception Type [{}]", request.getRequestURI(),
-				ex.getClass().getSimpleName(), ex);
+		log.error("Unexpected server error, Path [{}], Exception Type [{}], Reason [{}]", request.getRequestURI(),
+				ex.getClass().getSimpleName(), ex.getMessage(), ex);
 
 		ApiErrorResponseDTO response = ApiErrorResponseDTO.of(HttpStatus.INTERNAL_SERVER_ERROR.value(),
-				HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(), "INTERNAL_SERVER_ERROR", "Unexpected server error",
+				HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(), ErrorUtil.Code.INTERNAL_SERVER_ERROR,
+				ErrorUtil.Message.UNEXPECTED_SERVER_ERROR,
 				request.getRequestURI());
 
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);

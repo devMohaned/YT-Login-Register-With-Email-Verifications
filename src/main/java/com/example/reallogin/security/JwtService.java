@@ -13,8 +13,11 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
+import com.example.reallogin.security.util.JwtAlgorithmUtil;
+import com.example.reallogin.security.util.JwtValidationUtil;
 import com.example.reallogin.user.model.AppUser;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -28,10 +31,15 @@ public class JwtService {
 	@Value("${app.jwt.issuer}")
 	private String issuer;
 
+	@Getter
 	@Value("${app.jwt.expiration-minutes}")
 	private long expirationMinutes;
 
+	@Value("${app.jwt.algorithm}")
+	private String jwtAlgorithm;
+
 	public String generateToken(AppUser user) {
+		JwtValidationUtil.validateTokenInput(user, issuer, expirationMinutes, jwtAlgorithm);
 		Instant now = Instant.now();
 
 		List<String> roles = user.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
@@ -40,7 +48,7 @@ public class JwtService {
 				.expiresAt(now.plus(expirationMinutes, ChronoUnit.MINUTES)).subject(String.valueOf(user.getId()))
 				.claim("email", user.getEmail()).claim("roles", roles).build();
 
-		JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+		JwsHeader header = JwsHeader.with(JwtAlgorithmUtil.resolveMacAlgorithm(jwtAlgorithm)).build();
 
 		String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
 
@@ -50,7 +58,4 @@ public class JwtService {
 		return token;
 	}
 
-	public long getExpirationMinutes() {
-		return expirationMinutes;
-	}
 }

@@ -47,7 +47,7 @@ public class SecurityConfig {
 	@Value("${app.jwt.issuer}")
 	private String issuer;
 
-	@Value("${app.jwt.algorithm:HmacSHA256}")
+	@Value("${app.jwt.algorithm}")
 	private String jwtAlgorithm;
 
 	@Bean

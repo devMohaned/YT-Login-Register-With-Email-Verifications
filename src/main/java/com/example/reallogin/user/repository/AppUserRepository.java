@@ -10,5 +10,9 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
 	Optional<AppUser> findByEmail(String email);
 
+	Optional<AppUser> findByEmailVerificationTokenHash(String emailVerificationTokenHash);
+
+	Optional<AppUser> findByPasswordResetTokenHash(String passwordResetTokenHash);
+
 	boolean existsByEmail(String email);
 }

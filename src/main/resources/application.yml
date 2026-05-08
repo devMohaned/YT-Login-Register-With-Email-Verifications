@@ -14,6 +14,18 @@ spring:
     username: postgres
     password: postgres
 
+  mail:
+    host: ${SPRING_MAIL_HOST:localhost}
+    port: ${SPRING_MAIL_PORT:1025}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SPRING_MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${SPRING_MAIL_SMTP_STARTTLS_ENABLE:false}
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -30,6 +42,13 @@ app:
     secret: ${APP_JWT_SECRET:IyQhQCMkIUBfWW9Zb1lvX1N1YnNjcmliZV9IZWxsb0Zyb21PdGhlclNpZGVfNF9NZV8jQCEjJCFAJA==}
     algorithm: ${APP_JWT_ALGORITHM:HmacSHA256}
     expiration-minutes: 15
+  auth:
+    email-verification-token-expiration-minutes: ${APP_AUTH_EMAIL_VERIFICATION_TOKEN_EXPIRATION_MINUTES:1440}
+    password-reset-token-expiration-minutes: ${APP_AUTH_PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES:30}
+  mail:
+    from: ${APP_MAIL_FROM:no-reply@real-login-system.local}
+    verification-url: ${APP_MAIL_VERIFICATION_URL:http://localhost:8080/api/auth/verify-email?token=}
+    reset-password-url: ${APP_MAIL_RESET_PASSWORD_URL:http://localhost:3000/reset-password?token=}
 
 logging:
   level:

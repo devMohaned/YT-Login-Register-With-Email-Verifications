@@ -1,5 +1,6 @@
 package com.example.reallogin.user.model;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
@@ -32,6 +33,19 @@ public class AppUser implements UserDetails {
 	@Column(nullable = false)
 	private String password;
 
+	@Column(nullable = false)
+	private boolean emailVerified;
+
+	@Column(length = 64, unique = true)
+	private String emailVerificationTokenHash;
+
+	private Instant emailVerificationTokenExpiresAt;
+
+	@Column(length = 64, unique = true)
+	private String passwordResetTokenHash;
+
+	private Instant passwordResetTokenExpiresAt;
+
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
 	private Role role;
@@ -63,6 +77,6 @@ public class AppUser implements UserDetails {
 
 	@Override
 	public boolean isEnabled() {
-		return true;
+		return emailVerified;
 	}
 }

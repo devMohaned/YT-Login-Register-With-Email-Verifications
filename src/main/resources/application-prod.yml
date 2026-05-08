@@ -26,6 +26,18 @@ spring:
       idle-timeout: ${DB_IDLE_TIMEOUT_MS:600000}
       max-lifetime: ${DB_MAX_LIFETIME_MS:1800000}
 
+  mail:
+    host: ${SPRING_MAIL_HOST}
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME}
+    password: ${SPRING_MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: ${SPRING_MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${SPRING_MAIL_SMTP_STARTTLS_ENABLE:true}
+
   jpa:
     open-in-view: false
     show-sql: false
@@ -49,6 +61,13 @@ app:
     secret: ${APP_JWT_SECRET}
     algorithm: ${APP_JWT_ALGORITHM:HmacSHA256}
     expiration-minutes: ${APP_JWT_EXPIRATION_MINUTES:15}
+  auth:
+    email-verification-token-expiration-minutes: ${APP_AUTH_EMAIL_VERIFICATION_TOKEN_EXPIRATION_MINUTES:1440}
+    password-reset-token-expiration-minutes: ${APP_AUTH_PASSWORD_RESET_TOKEN_EXPIRATION_MINUTES:30}
+  mail:
+    from: ${APP_MAIL_FROM}
+    verification-url: ${APP_MAIL_VERIFICATION_URL}
+    reset-password-url: ${APP_MAIL_RESET_PASSWORD_URL}
 
 logging:
   structured:

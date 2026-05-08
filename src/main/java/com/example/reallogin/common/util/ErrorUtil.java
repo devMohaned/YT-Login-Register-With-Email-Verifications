@@ -8,6 +8,8 @@ public final class ErrorUtil {
 	public static final class Code {
 		public static final String INVALID_CREDENTIALS = "INVALID_CREDENTIALS";
 		public static final String EMAIL_ALREADY_EXISTS = "EMAIL_ALREADY_EXISTS";
+		public static final String EMAIL_NOT_VERIFIED = "EMAIL_NOT_VERIFIED";
+		public static final String INVALID_OR_EXPIRED_TOKEN = "INVALID_OR_EXPIRED_TOKEN";
 		public static final String USER_NOT_FOUND = "USER_NOT_FOUND";
 		public static final String UNAUTHORIZED = "UNAUTHORIZED";
 		public static final String FORBIDDEN = "FORBIDDEN";
@@ -22,6 +24,14 @@ public final class ErrorUtil {
 
 	public static final class Message {
 		public static final String INVALID_CREDENTIALS = "Invalid email or password";
+		public static final String EMAIL_NOT_VERIFIED = "Email is not verified";
+		public static final String VERIFICATION_EMAIL_SENT = "Verification email sent. Please check your inbox.";
+		public static final String EMAIL_VERIFIED_SUCCESSFULLY = "Email verified successfully. You can now log in.";
+		public static final String FORGOT_PASSWORD_EMAIL_SENT = "If an account exists for this email, a reset link has been sent.";
+		public static final String PASSWORD_RESET_SUCCESS = "Password reset successfully.";
+		public static final String EMAIL_ALREADY_VERIFIED = "Email is already verified.";
+		public static final String INVALID_OR_EXPIRED_VERIFICATION_TOKEN = "Verification token is invalid or expired.";
+		public static final String INVALID_OR_EXPIRED_RESET_TOKEN = "Reset token is invalid or expired.";
 		public static final String REQUEST_VALIDATION_FAILED = "Request validation failed";
 		public static final String REQUEST_CONFLICTS_WITH_EXISTING_DATA = "Request conflicts with existing data";
 		public static final String RESOURCE_NOT_FOUND = "Resource not found";

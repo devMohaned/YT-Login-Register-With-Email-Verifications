@@ -7,6 +7,7 @@ This project is a complete Spring Boot login/register API using:
 - Spring Security
 - JWT access tokens
 - PostgreSQL
+- Email verification and password reset via email
 - BCrypt password hashing
 - Lombok
 - `ResponseEntity` controllers
@@ -42,11 +43,21 @@ com.example.reallogin
         └── dto
 ```
 
-## Run PostgreSQL
+## Run infrastructure
 
 ```bash
 docker compose up -d
 ```
+
+This starts:
+
+- PostgreSQL on `localhost:5432`
+- Mailpit SMTP on `localhost:1025` and inbox UI on `http://localhost:8025`
+
+Email link targets are configurable with:
+
+- `APP_MAIL_VERIFICATION_URL` (default: `http://localhost:8080/api/auth/verify-email?token=`)
+- `APP_MAIL_RESET_PASSWORD_URL` (default: `http://localhost:3000/reset-password?token=`)
 
 ## Run the app
 
@@ -121,6 +132,28 @@ curl -X POST http://localhost:8080/api/auth/register \
   }'
 ```
 
+After register, the API sends a verification email. The account cannot log in until email verification is completed.
+
+## Verify email
+
+```bash
+curl "http://localhost:8080/api/auth/verify-email?token=TOKEN_FROM_EMAIL" \
+  -H "X-User-Flow-Id: flow-123"
+```
+
+You can inspect local emails in Mailpit: `http://localhost:8025`.
+
+## Resend verification email
+
+```bash
+curl -X POST http://localhost:8080/api/auth/resend-verification \
+  -H "Content-Type: application/json" \
+  -H "X-User-Flow-Id: flow-123" \
+  -d '{
+    "email": "ahmed@example.com"
+  }'
+```
+
 ## Login
 
 ```bash
@@ -130,6 +163,29 @@ curl -X POST http://localhost:8080/api/auth/login \
   -d '{
     "email": "ahmed@example.com",
     "password": "Password123"
+  }'
+```
+
+## Forgot password
+
+```bash
+curl -X POST http://localhost:8080/api/auth/forgot-password \
+  -H "Content-Type: application/json" \
+  -H "X-User-Flow-Id: flow-123" \
+  -d '{
+    "email": "ahmed@example.com"
+  }'
+```
+
+## Reset password
+
+```bash
+curl -X POST http://localhost:8080/api/auth/reset-password \
+  -H "Content-Type: application/json" \
+  -H "X-User-Flow-Id: flow-123" \
+  -d '{
+    "token": "RESET_TOKEN_FROM_EMAIL",
+    "newPassword": "NewPassword123"
   }'
 ```
 
@@ -157,8 +213,6 @@ For a real production system, add:
 
 - Refresh tokens
 - Logout/token revocation strategy
-- Email verification
-- Forgot password flow
 - Login rate limiting
 - Account locking
 - Audit logs

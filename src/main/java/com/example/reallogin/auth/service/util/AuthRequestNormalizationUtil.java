@@ -19,4 +19,8 @@ public final class AuthRequestNormalizationUtil {
 		return LoginRequestDTO.builder().email(InputNormalizationUtil.normalizeEmail(request.getEmail()))
 				.password(request.getPassword()).build();
 	}
+
+	public static String normalizeEmail(String email) {
+		return InputNormalizationUtil.normalizeEmail(email);
+	}
 }
